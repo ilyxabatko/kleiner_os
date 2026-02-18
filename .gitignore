@@ -1,0 +1,15 @@
+# Build artifacts
+bin/
+obj/
+iso_root/
+*.iso
+
+# Limine bootloader (downloaded via make)
+limine/
+
+# Clangd / LSP
+compile_commands.json
+.cache/
+
+# Dependency files
+*.d
