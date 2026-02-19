@@ -4,6 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// GCC and Clang reserve the right to generate calls to the following 4
+// functions, even if they're not directly called. Implement them as the C
+// specification mandates. Do not remove them!
 void *memcpy(void *restrict dest, const void *restrict src, size_t n);
 void *memset(void *s, int c, size_t n);
 void *memmove(void *dest, const void *src, size_t n);
