@@ -1,6 +1,8 @@
 #include "framebuffer.h"
 #include "boot/limine.h"
 #include "drivers/serial.h"
+#include "fonts/ascii_font.h"
+#include "lib/mem.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -77,4 +79,33 @@ void fb_fill_rect(uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint3
 
         row += framebuffer_state.pitch; // move to the next row
     }
+}
+
+void fb_draw_char(char c, uint32_t x, uint32_t y, uint32_t colour) {
+    int char_index = (unsigned char)c * 64; // Starting index for this char in my ascii chars array
+
+    for (int row = 0; row < FONT_WIDTH; row++) {
+        for (int col = 0; col < FONT_HEIGHT; col++) {
+            if (font[char_index + row * 8 + col] != 0) {
+                fb_put_pixel(x + col, y + row, colour);
+            }
+        }
+    }
+}
+
+void fb_scroll_up(uint32_t pixel_rows, uint32_t bg_colour) {
+    uint32_t height = framebuffer_state.height;
+    uint32_t pitch = framebuffer_state.pitch;
+
+    if (pixel_rows >= height) {
+        // scrolling past the screen, just clear
+        fb_fill_rect(0, 0, framebuffer_state.width, height, bg_colour);
+        return;
+    }
+
+    uint8_t *base = (uint8_t *)framebuffer_state.address;
+    memmove(base, base + pixel_rows * pitch, (height - pixel_rows) * pitch);
+
+    // clear the line at the bottom
+    fb_fill_rect(0, height - pixel_rows, framebuffer_state.width, pixel_rows, bg_colour);
 }
